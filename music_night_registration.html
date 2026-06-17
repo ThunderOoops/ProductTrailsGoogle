@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Music Night — Battle of Bands | Google Student Ambassador</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #1a73e8;
+    --blue-dark: #1558b0;
+    --green: #34a853;
+    --red: #ea4335;
+    --yellow: #fbbc04;
+    --surface: #fff;
+    --bg: #f8f9fa;
+    --text: #202124;
+    --text-muted: #5f6368;
+    --border: #dadce0;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(26,115,232,0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(251,188,4,0.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .google-dots {
+    display: flex; gap: 8px; justify-content: center; margin-bottom: 20px;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .dot:nth-child(1) { background: #ea4335; animation-delay: 0s; }
+  .dot:nth-child(2) { background: #fbbc04; animation-delay: 0.2s; }
+  .dot:nth-child(3) { background: #34a853; animation-delay: 0.4s; }
+  .dot:nth-child(4) { background: #1a73e8; animation-delay: 0.6s; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  .gsa-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-family: 'Roboto', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-family: 'Google Sans Display', sans-serif;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--yellow); }
+
+  .hero-sub {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 28px;
+  }
+
+  .event-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 20px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── SLOTS BANNER ── */
+  .slots-banner {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .slots-label { font-size: 14px; color: var(--text-muted); }
+  .slots-bar {
+    width: 200px; height: 8px;
+    background: #e8eaed;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .slots-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #1a73e8);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .slots-count {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .slots-count span { color: var(--red); }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 600px;
+    margin: 32px auto;
+    padding: 0 16px 60px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 28px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.3px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 3px; height: 16px;
+    background: var(--blue);
+    border-radius: 2px;
+    display: block;
+  }
+
+  /* ── FIELDS ── */
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+  label .req { color: var(--red); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+  }
+  input.error, select.error {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(234,67,53,0.1);
+  }
+  .field-err {
+    font-size: 12px; color: var(--red); margin-top: 4px;
+    display: none;
+  }
+  .field-err.show { display: block; }
+
+  /* select arrow */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none; font-size: 13px;
+  }
+
+  /* ── TEAM TOGGLE ── */
+  .radio-group {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .radio-btn {
+    flex: 1; min-width: 120px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .radio-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .radio-btn.active {
+    border-color: var(--blue);
+    background: rgba(26,115,232,0.06);
+    color: var(--blue);
+  }
+  .radio-btn input { display: none; }
+
+  /* ── TEAM SECTION ── */
+  #team-section {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+  #team-section.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .teammate-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .teammate-label {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: rgba(26,115,232,0.05);
+    border: 1px solid rgba(26,115,232,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #1558b0;
+    line-height: 1.6;
+    display: flex; gap: 10px;
+    align-items: flex-start;
+  }
+  .info-box .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── SUBMIT ── */
+  .submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--blue);
+    color: #fff;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .submit-btn:hover { background: var(--blue-dark); box-shadow: 0 2px 8px rgba(26,115,232,0.35); }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: #bdc1c6; cursor: not-allowed; box-shadow: none; }
+
+  /* ── SUCCESS ── */
+  #success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #success-screen.show { display: block; }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green), #1a73e8);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    box-shadow: 0 4px 20px rgba(52,168,83,0.3);
+  }
+  #success-screen h2 {
+    font-family: 'Google Sans Display', sans-serif;
+    font-size: 26px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  #success-screen p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .reg-id {
+    display: inline-block;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 20px;
+    font-family: monospace; font-size: 15px;
+    color: var(--blue); font-weight: 600;
+    margin: 18px 0;
+  }
+
+  /* ── FULL ── */
+  #full-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #full-screen.show { display: block; }
+
+  /* registrations list */
+  #reg-list-card { display: none; }
+  #reg-list-card.show { display: block; }
+  .reg-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .reg-item:last-child { border-bottom: none; }
+  .reg-item .name { font-weight: 500; }
+  .reg-item .meta { font-size: 12px; color: var(--text-muted); }
+  .reg-badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 10px;
+    font-weight: 500;
+  }
+  .reg-badge.solo { background: #e8f0fe; color: #1a73e8; }
+  .reg-badge.team { background: #e6f4ea; color: #1e7e34; }
+
+  .admin-toggle {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .admin-toggle button {
+    background: none; border: 1px solid var(--border);
+    padding: 8px 20px; border-radius: 20px;
+    font-size: 13px; color: var(--text-muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .admin-toggle button:hover { border-color: var(--blue); color: var(--blue); }
+
+  @media (max-width: 480px) {
+    .card { padding: 20px 16px; }
+    .hero { padding: 36px 16px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="google-dots">
+    <div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div>
+  </div>
+  <div class="gsa-badge">Google Student Ambassador · June 2026</div>
+  <h1>Battle of <span>Bands</span><br>Music Night 🎶</h1>
+  <p class="hero-sub">Powered by Lyria &amp; Nano Banana</p>
+  <div class="event-pills">
+    <div class="pill">📅 Saturday, June 21</div>
+    <div class="pill">🕖 7 PM – 8 PM</div>
+    <div class="pill">👥 30 Spots Only</div>
+    <div class="pill">🎧 Win Pixel Buds 2a</div>
+  </div>
+</div>
+
+<!-- SLOTS BANNER -->
+<div class="slots-banner">
+  <span class="slots-label">Spots filling up</span>
+  <div class="slots-bar"><div class="slots-fill" id="slots-fill"></div></div>
+  <span class="slots-count" id="slots-count"><span id="taken">0</span> / 30 registered</span>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- SUCCESS -->
+  <div id="success-screen">
+    <div class="success-icon">🎶</div>
+    <h2>You're in! 🔥</h2>
+    <p>Your spot is confirmed for Music Night.<br>We'll share the venue/link closer to the date.</p>
+    <div class="reg-id" id="reg-id-display"></div>
+    <p style="font-size:13px; color:#5f6368;">Save this ID — it's your entry pass.</p>
+    <br>
+    <p style="font-size:13px; color:#1a73e8; font-weight:500;">
+      Come ready with a band name, a campus vibe, and your beef 😄
+    </p>
+  </div>
+
+  <!-- FULL -->
+  <div id="full-screen">
+    <div style="font-size:64px; margin-bottom:16px;">😔</div>
+    <h2 style="font-family:'Google Sans Display',sans-serif; font-size:24px; margin-bottom:8px;">All 30 spots are taken!</h2>
+    <p style="color:#5f6368; font-size:14px;">Follow <strong>@GoogleIndia</strong> and stay tuned for the next event.</p>
+  </div>
+
+  <!-- FORM -->
+  <div id="form-wrap">
+
+    <div class="info-box" style="margin-bottom:16px;">
+      <span class="icon">ℹ️</span>
+      <div>Teams are max 3 people. If you're coming solo, we'll match you with others on the day — no worries!</div>
+    </div>
+
+    <!-- Personal Info -->
+    <div class="card">
+      <div class="card-title">Your Details</div>
+
+      <div class="field">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" id="name" placeholder="e.g. Rahul Sharma" />
+        <div class="field-err" id="err-name">Please enter your name</div>
+      </div>
+
+      <div class="field">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="you@example.com" />
+        <div class="field-err" id="err-email">Enter a valid email</div>
+      </div>
+
+      <div class="field">
+        <label>WhatsApp Number <span class="req">*</span></label>
+        <input type="tel" id="phone" placeholder="+91 9XXXXXXXXX" maxlength="13" />
+        <div class="field-err" id="err-phone">Enter a valid phone number</div>
+      </div>
+
+      <div class="field">
+        <label>Year of Study <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="year">
+            <option value="">Select year</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+            <option>PG / Other</option>
+          </select>
+        </div>
+        <div class="field-err" id="err-year">Please select your year</div>
+      </div>
+    </div>
+
+    <!-- Team Setup -->
+    <div class="card">
+      <div class="card-title">Team Setup</div>
+
+      <div class="field">
+        <label>Are you coming with a team? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-btn" id="btn-solo" onclick="setTeam('solo')">
+            <input type="radio" name="team-type" value="solo" /> 🙋 Solo — match me up
+          </label>
+          <label class="radio-btn" id="btn-team" onclick="setTeam('team')">
+            <input type="radio" name="team-type" value="team" /> 🎸 I have a team
+          </label>
+        </div>
+        <div class="field-err" id="err-team">Please select an option</div>
+      </div>
+
+      <div id="team-section">
+        <div class="field">
+          <label>Band Name <span class="req">*</span></label>
+          <input type="text" id="band-name" placeholder="e.g. The WiFi Bandits" />
+          <div class="field-err" id="err-band">Enter your band name</div>
+        </div>
+
+        <div class="teammate-block">
+          <div class="teammate-label">Teammate 2</div>
+          <div class="field">
+            <label>Name</label>
+            <input type="text" id="t2-name" placeholder="Teammate's full name" />
+          </div>
+          <div class="field">
+            <label>WhatsApp Number</label>
+            <input type="tel" id="t2-phone" placeholder="+91 9XXXXXXXXX" maxlength="13" />
+          </div>
+        </div>
+
+        <div class="teammate-block">
+          <div class="teammate-label">Teammate 3 (optional)</div>
+          <div class="field">
+            <label>Name</label>
+            <input type="text" id="t3-name" placeholder="Teammate's full name" />
+          </div>
+          <div class="field">
+            <label>WhatsApp Number</label>
+            <input type="tel" id="t3-phone" placeholder="+91 9XXXXXXXXX" maxlength="13" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <span>🎶</span> Reserve My Spot
+    </button>
+
+    <div class="admin-toggle">
+      <button onclick="toggleAdmin()">View Registrations (Admin)</button>
+    </div>
+
+  </div><!-- end form-wrap -->
+
+  <!-- ADMIN / REG LIST -->
+  <div class="card" id="reg-list-card" style="margin-top:16px;">
+    <div class="card-title">Registrations</div>
+    <div id="reg-list-inner">
+      <p style="color:#5f6368; font-size:14px;">No registrations yet.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const MAX_SLOTS = 30;
+  let teamType = null;
+  let registrations = JSON.parse(localStorage.getItem('mn_regs') || '[]');
+
+  function saveRegs() {
+    localStorage.setItem('mn_regs', JSON.stringify(registrations));
+  }
+
+  function updateSlots() {
+    const taken = registrations.length;
+    const pct = Math.min((taken / MAX_SLOTS) * 100, 100);
+    document.getElementById('slots-fill').style.width = pct + '%';
+    document.getElementById('taken').textContent = taken;
+    if (taken >= MAX_SLOTS) showFull();
+  }
+
+  function showFull() {
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('full-screen').classList.add('show');
+  }
+
+  function setTeam(type) {
+    teamType = type;
+    document.getElementById('btn-solo').classList.toggle('active', type === 'solo');
+    document.getElementById('btn-team').classList.toggle('active', type === 'team');
+    document.getElementById('team-section').classList.toggle('show', type === 'team');
+    clearErr('err-team');
+  }
+
+  function showErr(id, show = true) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('show', show);
+  }
+  function clearErr(id) { showErr(id, false); }
+  function markErr(fieldId, errId) {
+    const el = document.getElementById(fieldId);
+    if (el) el.classList.add('error');
+    showErr(errId);
+  }
+  function clearField(fieldId, errId) {
+    const el = document.getElementById(fieldId);
+    if (el) el.classList.remove('error');
+    clearErr(errId);
+  }
+
+  // Live validation
+  ['name','email','phone','year'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => clearField(id, 'err-' + id));
+  });
+
+  function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function validatePhone(p) { return /^(\+91)?[6-9]\d{9}$/.test(p.replace(/\s/g,'')); }
+
+  function generateId() {
+    return 'MN-' + Math.random().toString(36).substring(2,7).toUpperCase();
+  }
+
+  function submitForm() {
+    if (registrations.length >= MAX_SLOTS) { showFull(); return; }
+
+    let valid = true;
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const year = document.getElementById('year').value;
+
+    clearField('name','err-name'); clearField('email','err-email');
+    clearField('phone','err-phone'); clearField('year','err-year');
+    clearErr('err-team');
+
+    if (!name) { markErr('name','err-name'); valid = false; }
+    if (!validateEmail(email)) { markErr('email','err-email'); valid = false; }
+    if (!validatePhone(phone)) { markErr('phone','err-phone'); valid = false; }
+    if (!year) { markErr('year','err-year'); valid = false; }
+    if (!teamType) { showErr('err-team'); valid = false; }
+
+    if (teamType === 'team') {
+      const bandName = document.getElementById('band-name').value.trim();
+      clearField('band-name','err-band');
+      if (!bandName) { markErr('band-name','err-band'); valid = false; }
+    }
+
+    // Duplicate check
+    if (valid && registrations.some(r => r.email === email)) {
+      const emailEl = document.getElementById('email');
+      emailEl.classList.add('error');
+      document.getElementById('err-email').textContent = 'This email is already registered!';
+      showErr('err-email');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    const id = generateId();
+    const entry = {
+      id,
+      name,
+      email,
+      phone,
+      year,
+      teamType,
+      timestamp: new Date().toLocaleString('en-IN'),
+      ...(teamType === 'team' ? {
+        bandName: document.getElementById('band-name').value.trim(),
+        teammate2: {
+          name: document.getElementById('t2-name').value.trim(),
+          phone: document.getElementById('t2-phone').value.trim(),
+        },
+        teammate3: {
+          name: document.getElementById('t3-name').value.trim(),
+          phone: document.getElementById('t3-phone').value.trim(),
+        }
+      } : {})
+    };
+
+    registrations.push(entry);
+    saveRegs();
+    updateSlots();
+
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('reg-id-display').textContent = id;
+    document.getElementById('success-screen').classList.add('show');
+  }
+
+  function toggleAdmin() {
+    const card = document.getElementById('reg-list-card');
+    const isShown = card.classList.toggle('show');
+    if (isShown) renderRegList();
+  }
+
+  function renderRegList() {
+    const container = document.getElementById('reg-list-inner');
+    if (registrations.length === 0) {
+      container.innerHTML = '<p style="color:#5f6368;font-size:14px;">No registrations yet.</p>';
+      return;
+    }
+    container.innerHTML = registrations.map((r, i) => `
+      <div class="reg-item">
+        <div>
+          <div class="name">${i+1}. ${r.name}</div>
+          <div class="meta">${r.year} · ${r.phone} · ${r.timestamp}</div>
+          ${r.teamType === 'team' ? `<div class="meta">🎸 ${r.bandName}</div>` : ''}
+        </div>
+        <span class="reg-badge ${r.teamType}">${r.teamType === 'team' ? '🎸 Team' : '🙋 Solo'}</span>
+      </div>
+    `).join('');
+  }
+
+  // Init
+  updateSlots();
+</script>
+</body>
+</html>
