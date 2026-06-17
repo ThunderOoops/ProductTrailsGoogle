@@ -554,20 +554,38 @@
 </main>
 
 <script>
+  // ─────────────────────────────────────────────────────────────
+  // 🔧 PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+  // Instructions are in the README section at the bottom of this file
+  // ─────────────────────────────────────────────────────────────
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzd1Q5lrx0tjtCaWmznqoSPUs4DQrS13GxMKWQnUJnWsP0dAFSOeP_0f-ImkQrh15nt/exec';
+  // ─────────────────────────────────────────────────────────────
+
   const MAX_SLOTS = 30;
   let teamType = null;
-  let registrations = JSON.parse(localStorage.getItem('mn_regs') || '[]');
+  let currentCount = 0;
 
-  function saveRegs() {
-    localStorage.setItem('mn_regs', JSON.stringify(registrations));
+  // ── Fetch live slot count from Google Sheets on page load ──
+  async function fetchCount() {
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      updateSlotsUI(0);
+      return;
+    }
+    try {
+      const res = await fetch(SCRIPT_URL + '?action=count');
+      const data = await res.json();
+      currentCount = data.count || 0;
+      updateSlotsUI(currentCount);
+      if (currentCount >= MAX_SLOTS) showFull();
+    } catch (e) {
+      console.warn('Could not fetch count:', e);
+    }
   }
 
-  function updateSlots() {
-    const taken = registrations.length;
+  function updateSlotsUI(taken) {
     const pct = Math.min((taken / MAX_SLOTS) * 100, 100);
     document.getElementById('slots-fill').style.width = pct + '%';
     document.getElementById('taken').textContent = taken;
-    if (taken >= MAX_SLOTS) showFull();
   }
 
   function showFull() {
@@ -599,7 +617,6 @@
     clearErr(errId);
   }
 
-  // Live validation
   ['name','email','phone','year'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', () => clearField(id, 'err-' + id));
@@ -612,25 +629,24 @@
     return 'MN-' + Math.random().toString(36).substring(2,7).toUpperCase();
   }
 
-  function submitForm() {
-    if (registrations.length >= MAX_SLOTS) { showFull(); return; }
+  async function submitForm() {
+    if (currentCount >= MAX_SLOTS) { showFull(); return; }
 
     let valid = true;
-
-    const name = document.getElementById('name').value.trim();
+    const name  = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const phone = document.getElementById('phone').value.trim();
-    const year = document.getElementById('year').value;
+    const year  = document.getElementById('year').value;
 
     clearField('name','err-name'); clearField('email','err-email');
     clearField('phone','err-phone'); clearField('year','err-year');
     clearErr('err-team');
 
-    if (!name) { markErr('name','err-name'); valid = false; }
-    if (!validateEmail(email)) { markErr('email','err-email'); valid = false; }
-    if (!validatePhone(phone)) { markErr('phone','err-phone'); valid = false; }
-    if (!year) { markErr('year','err-year'); valid = false; }
-    if (!teamType) { showErr('err-team'); valid = false; }
+    if (!name)                  { markErr('name','err-name');   valid = false; }
+    if (!validateEmail(email))  { markErr('email','err-email'); valid = false; }
+    if (!validatePhone(phone))  { markErr('phone','err-phone'); valid = false; }
+    if (!year)                  { markErr('year','err-year');   valid = false; }
+    if (!teamType)              { showErr('err-team');          valid = false; }
 
     if (teamType === 'team') {
       const bandName = document.getElementById('band-name').value.trim();
@@ -638,16 +654,12 @@
       if (!bandName) { markErr('band-name','err-band'); valid = false; }
     }
 
-    // Duplicate check
-    if (valid && registrations.some(r => r.email === email)) {
-      const emailEl = document.getElementById('email');
-      emailEl.classList.add('error');
-      document.getElementById('err-email').textContent = 'This email is already registered!';
-      showErr('err-email');
-      valid = false;
-    }
-
     if (!valid) return;
+
+    // Disable button while submitting
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳</span> Registering…';
 
     const id = generateId();
     const entry = {
@@ -657,55 +669,197 @@
       phone,
       year,
       teamType,
-      timestamp: new Date().toLocaleString('en-IN'),
-      ...(teamType === 'team' ? {
-        bandName: document.getElementById('band-name').value.trim(),
-        teammate2: {
-          name: document.getElementById('t2-name').value.trim(),
-          phone: document.getElementById('t2-phone').value.trim(),
-        },
-        teammate3: {
-          name: document.getElementById('t3-name').value.trim(),
-          phone: document.getElementById('t3-phone').value.trim(),
-        }
-      } : {})
+      bandName:   teamType === 'team' ? document.getElementById('band-name').value.trim() : '',
+      t2Name:     teamType === 'team' ? document.getElementById('t2-name').value.trim()   : '',
+      t2Phone:    teamType === 'team' ? document.getElementById('t2-phone').value.trim()  : '',
+      t3Name:     teamType === 'team' ? document.getElementById('t3-name').value.trim()   : '',
+      t3Phone:    teamType === 'team' ? document.getElementById('t3-phone').value.trim()  : '',
+      timestamp:  new Date().toLocaleString('en-IN'),
     };
 
-    registrations.push(entry);
-    saveRegs();
-    updateSlots();
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      // Dev mode — no backend connected yet, just show success
+      currentCount++;
+      updateSlotsUI(currentCount);
+      document.getElementById('form-wrap').style.display = 'none';
+      document.getElementById('reg-id-display').textContent = id;
+      document.getElementById('success-screen').classList.add('show');
+      return;
+    }
 
-    document.getElementById('form-wrap').style.display = 'none';
-    document.getElementById('reg-id-display').textContent = id;
-    document.getElementById('success-screen').classList.add('show');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' }, // avoids CORS preflight
+        body: JSON.stringify(entry),
+      });
+      const data = await res.json();
+
+      if (data.duplicate) {
+        // Email already registered
+        const emailEl = document.getElementById('email');
+        emailEl.classList.add('error');
+        document.getElementById('err-email').textContent = 'This email is already registered!';
+        showErr('err-email');
+        btn.disabled = false;
+        btn.innerHTML = '<span>🎶</span> Reserve My Spot';
+        return;
+      }
+
+      if (data.full) {
+        showFull();
+        return;
+      }
+
+      currentCount = data.count || currentCount + 1;
+      updateSlotsUI(currentCount);
+      if (currentCount >= MAX_SLOTS) {
+        // Still show success for this person, but future visitors will see full
+      }
+      document.getElementById('form-wrap').style.display = 'none';
+      document.getElementById('reg-id-display').textContent = id;
+      document.getElementById('success-screen').classList.add('show');
+
+    } catch (err) {
+      console.error('Submission error:', err);
+      alert('Something went wrong. Please try again!');
+      btn.disabled = false;
+      btn.innerHTML = '<span>🎶</span> Reserve My Spot';
+    }
   }
 
   function toggleAdmin() {
     const card = document.getElementById('reg-list-card');
     const isShown = card.classList.toggle('show');
-    if (isShown) renderRegList();
+    if (isShown) fetchAdminList();
   }
 
-  function renderRegList() {
+  async function fetchAdminList() {
     const container = document.getElementById('reg-list-inner');
-    if (registrations.length === 0) {
-      container.innerHTML = '<p style="color:#5f6368;font-size:14px;">No registrations yet.</p>';
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      container.innerHTML = '<p style="color:#5f6368;font-size:14px;">Connect Google Sheets to see registrations here.</p>';
       return;
     }
-    container.innerHTML = registrations.map((r, i) => `
-      <div class="reg-item">
-        <div>
-          <div class="name">${i+1}. ${r.name}</div>
-          <div class="meta">${r.year} · ${r.phone} · ${r.timestamp}</div>
-          ${r.teamType === 'team' ? `<div class="meta">🎸 ${r.bandName}</div>` : ''}
+    container.innerHTML = '<p style="color:#5f6368;font-size:14px;">Loading…</p>';
+    try {
+      const res = await fetch(SCRIPT_URL + '?action=list');
+      const data = await res.json();
+      const regs = data.registrations || [];
+      if (regs.length === 0) {
+        container.innerHTML = '<p style="color:#5f6368;font-size:14px;">No registrations yet.</p>';
+        return;
+      }
+      container.innerHTML = regs.map((r, i) => `
+        <div class="reg-item">
+          <div>
+            <div class="name">${i+1}. ${r.name}</div>
+            <div class="meta">${r.year} · ${r.phone} · ${r.timestamp}</div>
+            ${r.teamType === 'team' ? `<div class="meta">🎸 ${r.bandName}</div>` : ''}
+          </div>
+          <span class="reg-badge ${r.teamType}">${r.teamType === 'team' ? '🎸 Team' : '🙋 Solo'}</span>
         </div>
-        <span class="reg-badge ${r.teamType}">${r.teamType === 'team' ? '🎸 Team' : '🙋 Solo'}</span>
-      </div>
-    `).join('');
+      `).join('');
+    } catch (e) {
+      container.innerHTML = '<p style="color:#ea4335;font-size:14px;">Could not load registrations.</p>';
+    }
   }
 
-  // Init
-  updateSlots();
+  // Init — fetch live count when page loads
+  fetchCount();
 </script>
+
+<!--
+════════════════════════════════════════════════════════════════
+  GOOGLE APPS SCRIPT SETUP — do this once, takes ~5 minutes
+════════════════════════════════════════════════════════════════
+
+STEP 1 — Create a Google Sheet
+  • Go to sheets.google.com → New spreadsheet
+  • Rename it "Music Night Registrations"
+  • In Row 1, add these headers (one per column):
+    ID | Name | Email | Phone | Year | TeamType | BandName |
+    T2 Name | T2 Phone | T3 Name | T3 Phone | Timestamp
+
+STEP 2 — Open Apps Script
+  • In the sheet: Extensions → Apps Script
+  • Delete any existing code, paste the code below, click Save (💾)
+
+STEP 3 — Deploy as Web App
+  • Click Deploy → New deployment
+  • Click the gear icon ⚙️ → Select type → Web app
+  • Description: "Music Night v1"
+  • Execute as: Me
+  • Who has access: Anyone
+  • Click Deploy → Authorize → Allow
+  • Copy the Web App URL
+
+STEP 4 — Paste URL in this file
+  • Find: const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+  • Replace with your copied URL, e.g.:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/ABC123.../exec';
+  • Save and re-upload to GitHub Pages
+
+════════════════════════════════════════════════════════════════
+  APPS SCRIPT CODE — paste this into the script editor
+════════════════════════════════════════════════════════════════
+
+const SHEET_NAME = 'Sheet1';
+const MAX_SLOTS  = 30;
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const data  = JSON.parse(e.postData.contents);
+    const rows  = sheet.getLastRow() - 1; // minus header
+
+    if (rows >= MAX_SLOTS)
+      return json({ full: true, count: rows });
+
+    // Duplicate email check
+    const emails = sheet.getRange(2, 3, Math.max(rows,1), 1).getValues().flat();
+    if (emails.includes(data.email))
+      return json({ duplicate: true, count: rows });
+
+    sheet.appendRow([
+      data.id, data.name, data.email, data.phone, data.year,
+      data.teamType, data.bandName,
+      data.t2Name, data.t2Phone, data.t3Name, data.t3Phone,
+      data.timestamp
+    ]);
+
+    return json({ success: true, count: rows + 1 });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const rows  = Math.max(sheet.getLastRow() - 1, 0);
+  const action = e.parameter.action;
+
+  if (action === 'list') {
+    const data = rows > 0
+      ? sheet.getRange(2, 1, rows, 12).getValues().map(r => ({
+          id: r[0], name: r[1], email: r[2], phone: r[3],
+          year: r[4], teamType: r[5], bandName: r[6], timestamp: r[11]
+        }))
+      : [];
+    return json({ registrations: data });
+  }
+
+  return json({ count: rows });
+}
+
+function json(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+════════════════════════════════════════════════════════════════
+-->
 </body>
 </html>
